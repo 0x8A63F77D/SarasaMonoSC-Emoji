@@ -10,6 +10,7 @@ import shutil
 FILES = (
     '.github/workflows/sc-autobuild.yml',
     'sc/adapt.py',
+    'sc/colrv1_budget.py',
     'sc/discover.py',
     'sc/verify.py',
     'sc/release.py',
@@ -17,6 +18,7 @@ FILES = (
     'sc/preview/visual-check.html',
     'sc/install_into_fork.py',
     'tests/test_overlay.py',
+    'tests/test_colrv1_budget.py',
     'tests/test_coverage.py',
     'tests/test_preview_async.cjs',
     'LICENSE-AUTOMATION',

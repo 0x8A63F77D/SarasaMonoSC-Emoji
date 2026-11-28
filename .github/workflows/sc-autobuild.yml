@@ -14,6 +14,7 @@ on:
       - 'sc/**'
       - 'tests/test_overlay.py'
       - 'tests/test_coverage.py'
+      - 'tests/test_colrv1_budget.py'
       - 'tests/test_preview_async.cjs'
 
 permissions:
@@ -141,7 +142,8 @@ jobs:
           uv sync --group dev
           uv run python build.py --parallel 2
           uv run python build.py --lite --parallel 2
-          uv run python build.py --colrv1 --parallel 2
+          uv run python "$GITHUB_WORKSPACE/sc/colrv1_budget.py"
+          uv run python build.py --colrv1 --config config-colrv1.yaml --parallel 2
           uv run python build.py --nerd-lite --parallel 2
 
       - name: Run upstream regression tests and SC-specific checks

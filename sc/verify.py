@@ -44,6 +44,12 @@ def verify(root: Path) -> int:
                     raise AssertionError(f"{path}: missing CPAL")
                 if variant == "fonts" and "CBLC" not in font:
                     raise AssertionError(f"{path}: missing CBLC")
+                if variant == "fonts-colrv1":
+                    paints = font["COLR"].table.BaseGlyphList.BaseGlyphPaintRecord
+                    colored = {record.BaseGlyph for record in paints}
+                    for char in "😀🔥🚀🔧":
+                        if cmap.get(ord(char)) not in colored:
+                            raise AssertionError(f"{path}: missing COLRv1 paint for {char}")
                 print(f"PASS {path.name}: glyphs={glyphs} halfwidth={half} emoji={emoji}")
                 count += 1
             finally:
