@@ -60,4 +60,11 @@ git push origin main
 python3 tests/test_overlay.py
 ```
 
+在已适配的上游构建目录中放好四种样式的 SC 基础字体后，可用以下命令复现自动构建的 COLRv1 预算和产物。将 `SC_REPO` 设为本仓库的绝对路径。
+
+```bash
+uv run python "$SC_REPO/sc/colrv1_budget.py"
+uv run python build.py --colrv1 --config config-colrv1.yaml --parallel 2
+```
+
 生成字体的许可证见 `LICENSE`；SC 自动化脚本的许可证见 `LICENSE-AUTOMATION`。使用和再发布时保留字体许可与署名。
