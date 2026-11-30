@@ -73,6 +73,28 @@ class PagesPreviewTests(unittest.TestCase):
             self.assertTrue((out_dir / "fonts" / "SarasaMonoSCEmoji-Regular.ttf").is_file())
             self.assertFalse((out_dir / "fonts" / "UnrelatedFont.ttf").exists())
 
+    def test_build_site_clears_invalid_glyf_bit6_for_ots(self):
+        import ots
+        from fontTools.ttLib import TTFont
+
+        html_path = Path(__file__).resolve().parents[1] / "sc" / "preview" / "typography.html"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ttf_dir = root / "ttfs"
+            ttf_dir.mkdir()
+            src = ttf_dir / "SarasaMonoSCEmojiLiteNerd-Regular.ttf"
+            _make_dummy_ttf(src)
+            font = TTFont(str(src))
+            font["glyf"]["A"].flags[1] |= 0x40
+            font.save(str(src))
+            font.close()
+
+            out_dir = root / "_site"
+            build_site(html_src=html_path, out_dir=out_dir, ttf_dir=ttf_dir, tag="ots-test")
+            out_ttf = out_dir / "fonts" / "SarasaMonoSCEmojiLiteNerd-Regular.ttf"
+            res = ots.sanitize(str(out_ttf), "/dev/null")
+            self.assertEqual(res.returncode, 0)
+
 
 if __name__ == "__main__":
     unittest.main()

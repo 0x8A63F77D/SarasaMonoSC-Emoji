@@ -75,6 +75,13 @@ def subset_font(src_ttf: Path, dst_ttf: Path, codepoints: list[int]) -> None:
         subsetter = subset.Subsetter(options=options)
         subsetter.populate(unicodes=codepoints)
         subsetter.subset(font)
+        if "glyf" in font:
+            glyf = font["glyf"]
+            for gname in font.getGlyphOrder():
+                gl = glyf[gname]
+                if hasattr(gl, "flags") and len(gl.flags) > 1:
+                    for i in range(1, len(gl.flags)):
+                        gl.flags[i] &= ~0x40
         font.save(str(dst_ttf))
     finally:
         font.close()
