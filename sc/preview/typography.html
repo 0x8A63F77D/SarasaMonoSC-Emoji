@@ -506,9 +506,11 @@ function applyTypography() {
   root.setProperty('--cell-w', `${size * 0.5 + ls}px`);
 
   const { weight, fontStyle } = cssWeightStyle(style);
+  const isMonoEmoji = family === 'SarasaMonoSCEmojiLite' || family === 'SarasaMonoSCEmojiLiteNerd';
   for (const el of document.querySelectorAll('.specimen')) {
     el.style.fontWeight = weight;
     el.style.fontStyle = fontStyle;
+    el.style.fontVariantEmoji = isMonoEmoji ? 'text' : 'normal';
   }
 
   $('customOutput').textContent = $('customInput').value;
@@ -543,6 +545,10 @@ function renderCompare(weight, fontStyle) {
       : `'${v.family}', ui-monospace, monospace`;
     sample.style.fontWeight = weight;
     sample.style.fontStyle = fontStyle;
+    sample.style.fontVariantEmoji =
+      v.family === 'SarasaMonoSCEmojiLite' || v.family === 'SarasaMonoSCEmojiLiteNerd'
+        ? 'text'
+        : 'normal';
     sample.textContent = COMPARE_SAMPLE;
 
     card.append(title, sample);
