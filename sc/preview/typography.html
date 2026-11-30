@@ -508,12 +508,10 @@ function applyTypography() {
   const { weight, fontStyle } = cssWeightStyle(style);
   const isMonoEmoji = family === 'SarasaMonoSCEmojiLite' || family === 'SarasaMonoSCEmojiLiteNerd';
   const stripMonoFallback = (s) => s.replace(/\uFE0F|\uD83C[\uDFFB-\uDFFF]/g, '');
-  const termBody = document.querySelector('#tab-terminal .term-body');
-  if (termBody) {
-    if (!termBody.dataset.origHtml) termBody.dataset.origHtml = termBody.innerHTML;
-    termBody.innerHTML = isMonoEmoji
-      ? stripMonoFallback(termBody.dataset.origHtml)
-      : termBody.dataset.origHtml;
+  for (const el of document.querySelectorAll('.specimen')) {
+    if (el.id === 'customOutput') continue;
+    if (!el.dataset.origHtml) el.dataset.origHtml = el.innerHTML;
+    el.innerHTML = isMonoEmoji ? stripMonoFallback(el.dataset.origHtml) : el.dataset.origHtml;
   }
   for (const el of document.querySelectorAll('.specimen')) {
     el.style.fontWeight = weight;
