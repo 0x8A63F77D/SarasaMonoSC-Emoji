@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sarasa Mono SC + Emoji · 排版预览</title>
+<style>
+  :root {
+    --bg: #0f141a;
+    --panel: #171e27;
+    --surface: #10161d;
+    --ink: #e6edf3;
+    --muted: #8b98a9;
+    --accent: #6ee7b7;
+    --accent-dim: rgba(110, 231, 183, 0.14);
+    --line: #283444;
+    --grid-line: rgba(110, 231, 183, 0.22);
+    --kw: #ff7b72;
+    --str: #a5d6ff;
+    --fn: #d2a8ff;
+    --cmt: #7d8590;
+    --num: #79c0ff;
+    --warn: #f8b4a0;
+    --preview-font: 'SarasaMonoSCEmoji', ui-monospace, monospace;
+    --preview-size: 16px;
+    --preview-lh: 1.6;
+    --preview-ls: 0px;
+    --cell-w: 8px;
+  }
+  html[data-theme="light"] {
+    --bg: #f6f8fa;
+    --panel: #ffffff;
+    --surface: #f0f3f6;
+    --ink: #1f2328;
+    --muted: #656d76;
+    --accent: #0969da;
+    --accent-dim: rgba(9, 105, 218, 0.1);
+    --line: #d0d7de;
+    --grid-line: rgba(9, 105, 218, 0.2);
+    --kw: #cf222e;
+    --str: #0a3069;
+    --fn: #8250df;
+    --cmt: #6e7781;
+    --num: #0550ae;
+    --warn: #b35900;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    transition: background 0.15s, color 0.15s;
+  }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+  .eyebrow { color: var(--accent); font-size: 12px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; }
+  h1 { font-size: 28px; margin: 4px 0 6px; line-height: 1.25; }
+  .subtitle { color: var(--muted); margin: 0; font-size: 13px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+  }
+  label.ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 130px;
+  }
+  label.ctrl span.val { color: var(--ink); font-weight: 600; margin-left: 4px; }
+  select, button, input[type="range"], textarea {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    font: inherit;
+  }
+  select, button { padding: 7px 11px; font-size: 13px; }
+  button { cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  button:hover { border-color: var(--accent); }
+  button.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  input[type="range"] { padding: 0; height: 28px; cursor: pointer; }
+
+  .dropzone {
+    border: 1.5px dashed var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .dropzone.dragover { border-color: var(--accent); background: var(--accent-dim); }
+  .status { font-size: 13px; color: var(--accent); }
+  .status.warn { color: var(--warn); }
+  .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pill {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+  }
+  .pill.loaded { border-color: var(--accent); color: var(--accent); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+
+  .specimen {
+    font-family: var(--preview-font);
+    font-size: var(--preview-size);
+    line-height: var(--preview-lh);
+    letter-spacing: var(--preview-ls);
+    font-synthesis: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px;
+    overflow-x: auto;
+  }
+  .grid-on {
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent calc(var(--cell-w) - 1px),
+      var(--grid-line) calc(var(--cell-w) - 1px),
+      var(--grid-line) var(--cell-w)
+    );
+    background-position: 20px 0;
+  }
+
+  /* Code Editor View */
+  .code-table { border-collapse: collapse; width: 100%; }
+  .code-table td { padding: 0; vertical-align: top; white-space: pre; }
+  .code-table td.ln {
+    width: 3.2em;
+    padding-right: 14px;
+    text-align: right;
+    color: var(--cmt);
+    user-select: none;
+    opacity: 0.7;
+  }
+  .kw { color: var(--kw); }
+  .str { color: var(--str); }
+  .fn { color: var(--fn); }
+  .cmt { color: var(--cmt); font-style: italic; }
+  .num { color: var(--num); }
+  .b { font-weight: 700; }
+  .i { font-style: italic; }
+  .bi { font-weight: 700; font-style: italic; }
+
+  /* Terminal View */
+  .term-bar {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .dot.r { background: #ff5f56; }
+  .dot.y { background: #ffbd2e; }
+  .dot.g { background: #27c93f; }
+  .term-body { border-top-left-radius: 0; border-top-right-radius: 0; white-space: pre; }
+  .pl-blue { background: #2563eb; color: #ffffff; }
+  .pl-blue-fg { color: #2563eb; }
+  .pl-green { background: #16a34a; color: #ffffff; }
+  .pl-green-fg { color: #16a34a; }
+  .pl-purple { background: #7c3aed; color: #ffffff; }
+  .pl-purple-fg { color: #7c3aed; }
+
+  /* Article View */
+  .article { white-space: normal; }
+  .article h2 { margin: 0 0 10px; font-size: 1.4em; }
+  .article h3 { margin: 1.2em 0 6px; font-size: 1.15em; }
+  .article p { margin: 0 0 0.9em; }
+  .article blockquote {
+    margin: 0.9em 0;
+    padding: 8px 14px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-dim);
+    border-radius: 0 6px 6px 0;
+  }
+  .article code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+
+  /* Compare Grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .compare-card h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--accent);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .compare-card h3 span { color: var(--muted); font-weight: 400; font-size: 11px; }
+  .compare-sample {
+    font-size: var(--preview-size);
+    line-height: var(--preview-lh);
+    letter-spacing: var(--preview-ls);
+    font-synthesis: none;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  textarea.live-input {
+    width: 100%;
+    padding: 12px 14px;
+    resize: vertical;
+    margin-bottom: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="eyebrow">Sarasa Mono SC + Emoji · Typography Preview</div>
+      <h1>字体排版与对齐预览</h1>
+      <p class="subtitle">在线自动加载最新 Release 轻量预览子集；也可随时拖入本地完整 TTF 离线对比。所有字体均在浏览器本地解析，不上传。</p>
+    </div>
+    <div class="header-actions">
+      <span id="releaseBadge" class="pill">检测版本中…</span>
+      <button id="themeBtn" type="button">切换浅色主题</button>
+    </div>
+  </header>
+
+  <section class="panel">
+    <div id="dropzone" class="dropzone">
+      <div>
+        <div id="status" class="status">正在初始化字体…</div>
+        <div class="subtitle" style="margin-top:3px">支持直接拖入多个 <code>.ttf</code> 文件（如 <code>SarasaMonoSCEmoji*-Regular/Bold/Italic/BoldItalic.ttf</code>），自动识别变体与字重。</div>
+      </div>
+      <div>
+        <input id="fileInput" type="file" accept=".ttf,.otf,.woff2" multiple hidden>
+        <button id="pickBtn" type="button">选择本地字体文件</button>
+      </div>
+    </div>
+    <div id="loadedPills" class="pill-list"></div>
+  </section>
+
+  <section class="panel">
+    <div class="controls">
+      <label class="ctrl">变体
+        <select id="variantSelect">
+          <option value="SarasaMonoSCEmoji">Color (CBDT/CBLC)</option>
+          <option value="SarasaMonoSCEmojiLite">Lite (单色轮廓)</option>
+          <option value="SarasaMonoSCEmojiCOLRv1">COLRv1 (彩色矢量)</option>
+          <option value="SarasaMonoSCEmojiLiteNerd">Nerd Lite (单色 + Nerd)</option>
+        </select>
+      </label>
+      <label class="ctrl">基础字重
+        <select id="styleSelect">
+          <option value="Regular">Regular</option>
+          <option value="Italic">Italic</option>
+          <option value="Bold">Bold</option>
+          <option value="BoldItalic">BoldItalic</option>
+        </select>
+      </label>
+      <label class="ctrl">字号 <span id="sizeVal" class="val">16 px</span>
+        <input id="sizeRange" type="range" min="12" max="42" step="1" value="16">
+      </label>
+      <label class="ctrl">行高 <span id="lhVal" class="val">1.60</span>
+        <input id="lhRange" type="range" min="1.1" max="2.2" step="0.05" value="1.6">
+      </label>
+      <label class="ctrl">字距 <span id="lsVal" class="val">0 px</span>
+        <input id="lsRange" type="range" min="-1" max="4" step="0.5" value="0">
+      </label>
+      <button id="gridBtn" type="button">显示半角网格</button>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="code" type="button">代码编辑器</button>
+    <button class="tab-btn" data-tab="terminal" type="button">终端 &amp; 对齐标尺</button>
+    <button class="tab-btn" data-tab="article" type="button">长文混排</button>
+    <button class="tab-btn" data-tab="compare" type="button">四变体同屏对比</button>
+    <button class="tab-btn" data-tab="custom" type="button">自由输入</button>
+  </div>
+
+  <!-- 1. Code Editor -->
+  <section id="tab-code" class="view-panel active">
+    <div class="specimen grid-target">
+      <table class="code-table" aria-label="代码排版示例">
+        <tr><td class="ln">1</td><td><span class="cmt">// 更纱黑体简体中文 + Noto Emoji 等宽代码混排测试 🚀</span></td></tr>
+        <tr><td class="ln">2</td><td><span class="kw">const</span> <span class="fn b">renderTypography</span> = (font: <span class="fn">SarasaMonoSC</span>, size = <span class="num">16</span>) =&gt; {</td></tr>
+        <tr><td class="ln">3</td><td>  <span class="kw">const</span> checks = [<span class="str">'0O'</span>, <span class="str">'1lI|'</span>, <span class="str">'-> <= != === ::'</span>, <span class="str">'简体中文标点：，。；！？'</span>];</td></tr>
+        <tr><td class="ln">4</td><td>  <span class="kw">if</span> (font.ready &amp;&amp; size &gt;= <span class="num">12</span> &amp;&amp; size &lt;= <span class="num">42</span>) {</td></tr>
+        <tr><td class="ln">5</td><td>    console.<span class="fn">log</span>(<span class="str">`✅ 已加载: </span><span class="bi">${font.family}</span><span class="str"> · 开发者 👨‍💻 🇨🇳`</span>);</td></tr>
+        <tr><td class="ln">6</td><td>  } <span class="kw">else</span> {</td></tr>
+        <tr><td class="ln">7</td><td>    <span class="cmt">/* <i>Italic 注释：测试斜体与 Emoji 👋🏻 ❤️ ⚠️ 垂直基线</i> */</span></td></tr>
+        <tr><td class="ln">8</td><td>    <span class="kw">return</span> { ok: <span class="kw">false</span>, icon: <span class="str">'  '</span> }; <span class="cmt">// Nerd PUA</span></td></tr>
+        <tr><td class="ln">9</td><td>  }</td></tr>
+        <tr><td class="ln">10</td><td>};</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- 2. Terminal & Alignment -->
+  <section id="tab-terminal" class="view-panel">
+    <div class="term-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <span style="margin-left:6px">zsh — SarasaMonoSC-Emoji 2-Column Alignment Check</span>
+    </div>
+    <div class="specimen term-body grid-target"><span class="pl-blue"> ~/SarasaMonoSC-Emoji </span><span class="pl-blue-fg pl-green"></span><span class="pl-green">  main ✓ </span><span class="pl-green-fg pl-purple"></span><span class="pl-purple">  3.12 </span><span class="pl-purple-fg"></span> git status
+┌──────────────┬──────────────┬──────────────┐
+│ 半角 ASCII   │ 简体中文汉字 │ 2列 Emoji    │
+├──────────────┼──────────────┼──────────────┤
+│ |AB|CD|EF|   │ |汉字|对齐|  │ |😀|🚀|🎉|   │
+│ |01|23|45|   │ |测试|排版|  │ |❤️|⚠️|🇨🇳|   │
+│ |a1|b2|c3|   │ |等宽|字体|  │ |👨‍💻|👋🏻|✨|   │
+└──────────────┴──────────────┴──────────────┘
+Nerd Icons (Powerline 1列 / 其他 2列):         </div>
+  </section>
+
+  <!-- 3. Article / Markdown -->
+  <section id="tab-article" class="view-panel">
+    <div class="specimen article grid-target">
+      <h2>简体中文、英文与 Emoji 长文混排效果</h2>
+      <p>
+        在日常开发与技术写作中，等宽字体不仅要写代码，也经常承担 <strong>Markdown 笔记</strong>、<em>终端日志</em> 以及 <strong><em>中英混排文档</em></strong> 的阅读任务。好的等宽字体应当让汉字（严格占两列）与拉丁字母（占一列）在视觉灰度上保持平衡：既不会因为汉字太挤而糊成一团，也不会因为英文太宽而显得松散。
+      </p>
+      <blockquote>
+        💡 <strong>排版观察重点：</strong>当句子里出现 <code>SarasaMonoSCEmoji</code>、数字 <code>2026</code> 和 Emoji（如 😀 🚀 🇨🇳 👨‍💻 ❤️ ⚠️）时，观察行高是否被意外撑开，以及标点符号“，。；：（）”的留白是否自然。
+      </blockquote>
+      <h3>混排密度样本</h3>
+      <p>
+        「更纱黑体（Sarasa Gothic）」结合 Noto Emoji 后，在 14px–18px 常见阅读字号下，代码块 <code>const x = "你好世界 🌍";</code> 与正文段落能够保持一致的纵向节奏。你可以拖动上方的<strong>行高</strong>与<strong>字号</strong>滑块，实时感受不同屏幕 DPI 下的呼吸感。
+      </p>
+    </div>
+  </section>
+
+  <!-- 4. Side-by-Side Compare -->
+  <section id="tab-compare" class="view-panel">
+    <div class="compare-grid" id="compareGrid"></div>
+  </section>
+
+  <!-- 5. Custom Live Input -->
+  <section id="tab-custom" class="view-panel">
+    <textarea id="customInput" class="live-input" rows="4" aria-label="自定义排版测试文本">简体中文：更纱黑体等宽排版预览，标点：，。！？「」
+Code: const fn = (a, b) => a !== b && [0, 1, 'O', 'l', 'I'];
+对齐：|AB|中文|😀|CD|🚀|EF|🇨🇳|
+Nerd:   main    </textarea>
+    <div id="customOutput" class="specimen grid-target" style="white-space:pre-wrap"></div>
+  </section>
+
+  <footer>
+    <span>项目主页：<a href="https://github.com/0x8A63F77D/SarasaMonoSC-Emoji" target="_blank" rel="noreferrer">0x8A63F77D/SarasaMonoSC-Emoji</a></span>
+    <span>提示：在线预览使用精简字符子集；完整字符集请下载 Release TTF 后直接拖入本页面。</span>
+  </footer>
+</main>
+
+<script>
+'use strict';
+
+const VARIANTS = [
+  { family: 'SarasaMonoSCEmoji', label: 'Color', desc: 'CBDT/CBLC 彩色位图' },
+  { family: 'SarasaMonoSCEmojiLite', label: 'Lite', desc: '单色 TrueType 轮廓' },
+  { family: 'SarasaMonoSCEmojiCOLRv1', label: 'COLRv1', desc: 'COLRv1 彩色矢量' },
+  { family: 'SarasaMonoSCEmojiLiteNerd', label: 'Nerd Lite', desc: '单色 + Nerd PUA' },
+];
+const STYLES = ['Regular', 'Italic', 'Bold', 'BoldItalic'];
+const COMPARE_SAMPLE =
+  '简体中文汉字与 ASCII 0123456789\n' +
+  '|AB|中文|😀|CD|🚀|EF|\n' +
+  'Emoji: 😀 ❤️ ⚠️ 👨‍💻 👋🏻 🇨🇳 ✨\n' +
+  'Nerd:       ';
+
+const $ = (id) => document.getElementById(id);
+const loadedFonts = new Map(); // key: `${family}|${style}` -> { cssFamily, source }
+
+function setStatus(msg, warn = false) {
+  const el = $('status');
+  el.textContent = msg;
+  el.className = warn ? 'status warn' : 'status';
+}
+
+function cssWeightStyle(style) {
+  return {
+    weight: style.includes('Bold') ? '700' : '400',
+    fontStyle: style.includes('Italic') ? 'italic' : 'normal',
+  };
+}
+
+function parseFontFilename(name) {
+  const stem = name.replace(/\.(ttf|otf|woff2)$/i, '');
+  const styleMatch = stem.match(/-(Regular|Italic|BoldItalic|Bold)$/i);
+  const style = styleMatch
+    ? STYLES.find((s) => s.toLowerCase() === styleMatch[1].toLowerCase()) || 'Regular'
+    : 'Regular';
+  const rawFamily = styleMatch ? stem.slice(0, styleMatch.index) : stem;
+  const matched = VARIANTS.find((v) => v.family.toLowerCase() === rawFamily.toLowerCase());
+  return {
+    family: matched ? matched.family : rawFamily,
+    style,
+  };
+}
+
+async function registerFont(family, style, urlOrBuffer, sourceLabel) {
+  const cssFamily = `Preview_${family}`;
+  const { weight, fontStyle } = cssWeightStyle(style);
+  const key = `${family}|${style}`;
+
+  // Remove previous face with same family/weight/style if re-uploaded
+  for (const face of document.fonts) {
+    if (face.family === cssFamily && face.weight === weight && face.style === fontStyle) {
+      document.fonts.delete(face);
+    }
+  }
+
+  const src = typeof urlOrBuffer === 'string' ? `url("${urlOrBuffer}")` : urlOrBuffer;
+  const face = new FontFace(cssFamily, src, { weight, style: fontStyle });
+  await face.load();
+  document.fonts.add(face);
+  loadedFonts.set(key, { cssFamily, source: sourceLabel });
+}
+
+function updatePills() {
+  const container = $('loadedPills');
+  container.replaceChildren();
+  const activeFamily = $('variantSelect').value;
+  for (const style of STYLES) {
+    const info = loadedFonts.get(`${activeFamily}|${style}`);
+    const pill = document.createElement('span');
+    pill.className = info ? 'pill loaded' : 'pill';
+    pill.textContent = info ? `${style} ✓ (${info.source})` : `${style} (未加载)`;
+    container.append(pill);
+  }
+}
+
+function applyTypography() {
+  const family = $('variantSelect').value;
+  const style = $('styleSelect').value;
+  const size = Number($('sizeRange').value);
+  const lh = Number($('lhRange').value);
+  const ls = Number($('lsRange').value);
+
+  $('sizeVal').textContent = `${size} px`;
+  $('lhVal').textContent = lh.toFixed(2);
+  $('lsVal').textContent = `${ls} px`;
+
+  const root = document.documentElement.style;
+  const hasAnyForVariant = STYLES.some((s) => loadedFonts.has(`${family}|${s}`));
+  const cssFamily = hasAnyForVariant ? `'Preview_${family}'` : `'${family}', 'Sarasa Mono SC'`;
+
+  root.setProperty('--preview-font', `${cssFamily}, ui-monospace, monospace`);
+  root.setProperty('--preview-size', `${size}px`);
+  root.setProperty('--preview-lh', String(lh));
+  root.setProperty('--preview-ls', `${ls}px`);
+  root.setProperty('--cell-w', `${size * 0.5 + ls}px`);
+
+  const { weight, fontStyle } = cssWeightStyle(style);
+  for (const el of document.querySelectorAll('.specimen')) {
+    el.style.fontWeight = weight;
+    el.style.fontStyle = fontStyle;
+  }
+
+  $('customOutput').textContent = $('customInput').value;
+  renderCompare(weight, fontStyle);
+  updatePills();
+}
+
+function renderCompare(weight, fontStyle) {
+  const grid = $('compareGrid');
+  grid.replaceChildren();
+  for (const v of VARIANTS) {
+    const card = document.createElement('div');
+    card.className = 'compare-card';
+
+    const title = document.createElement('h3');
+    title.textContent = v.label;
+    const sub = document.createElement('span');
+    const isLoaded = STYLES.some((s) => loadedFonts.has(`${v.family}|${s}`));
+    sub.textContent = `${v.desc} · ${isLoaded ? '已加载' : '未加载'}`;
+    title.append(sub);
+
+    const sample = document.createElement('div');
+    sample.className = 'compare-sample';
+    sample.style.fontFamily = isLoaded
+      ? `'Preview_${v.family}', ui-monospace, monospace`
+      : `'${v.family}', ui-monospace, monospace`;
+    sample.style.fontWeight = weight;
+    sample.style.fontStyle = fontStyle;
+    sample.textContent = COMPARE_SAMPLE;
+
+    card.append(title, sample);
+    grid.append(card);
+  }
+}
+
+async function loadFromManifest() {
+  try {
+    const res = await fetch('./manifest.json', { cache: 'no-store' });
+    if (!res.ok) throw new Error('no manifest');
+    const manifest = await res.json();
+    $('releaseBadge').textContent = manifest.tag ? `Release: ${manifest.tag}` : '在线子集预览';
+
+    if (!Array.isArray(manifest.fonts) || manifest.fonts.length === 0) {
+      setStatus('未检测到在线字体子集，请拖入本地 .ttf 文件进行预览。', true);
+      applyTypography();
+      return;
+    }
+
+    setStatus(`正在加载在线预览子集 (${manifest.fonts.length} 个字体文件)…`);
+    const results = await Promise.allSettled(
+      manifest.fonts.map((f) => registerFont(f.family, f.style, f.path, '在线子集'))
+    );
+    const okCount = results.filter((r) => r.status === 'fulfilled').length;
+    setStatus(`已加载 ${okCount} 个在线预览子集字体；也可拖入本地完整 TTF 覆盖预览。`);
+    applyTypography();
+  } catch {
+    $('releaseBadge').textContent = '本地离线模式';
+    setStatus('当前为本地离线模式：请拖入 .ttf 文件，或直接对比系统已安装字体。', true);
+    applyTypography();
+  }
+}
+
+async function handleLocalFiles(files) {
+  const ttfFiles = Array.from(files).filter((f) => /\.(ttf|otf|woff2)$/i.test(f.name));
+  if (!ttfFiles.length) return;
+  setStatus(`正在读取 ${ttfFiles.length} 个本地字体文件…`);
+
+  let firstFamily = null;
+  let loadedCount = 0;
+  for (const file of ttfFiles) {
+    try {
+      const buf = await file.arrayBuffer();
+      const { family, style } = parseFontFilename(file.name);
+      // If user uploads a custom-named font not in VARIANTS, add option dynamically
+      if (!Array.from($('variantSelect').options).some((o) => o.value === family)) {
+        const opt = document.createElement('option');
+        opt.value = family;
+        opt.textContent = `${family} (本地)`;
+        $('variantSelect').append(opt);
+      }
+      await registerFont(family, style, buf, '本地 TTF');
+      if (!firstFamily) firstFamily = family;
+      loadedCount++;
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  if (firstFamily) $('variantSelect').value = firstFamily;
+  setStatus(`已加载 ${loadedCount} 个本地字体文件。`);
+  applyTypography();
+}
+
+// Event bindings
+for (const id of ['variantSelect', 'styleSelect', 'sizeRange', 'lhRange', 'lsRange', 'customInput']) {
+  $(id).addEventListener('input', applyTypography);
+}
+
+$('gridBtn').addEventListener('click', () => {
+  const active = $('gridBtn').classList.toggle('active');
+  for (const el of document.querySelectorAll('.grid-target')) {
+    el.classList.toggle('grid-on', active);
+  }
+});
+
+$('themeBtn').addEventListener('click', () => {
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  $('themeBtn').textContent = next === 'dark' ? '切换浅色主题' : '切换深色主题';
+});
+
+for (const btn of document.querySelectorAll('.tab-btn')) {
+  btn.addEventListener('click', () => {
+    for (const b of document.querySelectorAll('.tab-btn')) b.classList.remove('active');
+    for (const p of document.querySelectorAll('.view-panel')) p.classList.remove('active');
+    btn.classList.add('active');
+    $(`tab-${btn.dataset.tab}`).classList.add('active');
+  });
+}
+
+$('pickBtn').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', (e) => {
+  handleLocalFiles(e.target.files);
+  e.target.value = '';
+});
+
+const dz = $('dropzone');
+dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', (e) => {
+  e.preventDefault();
+  dz.classList.remove('dragover');
+  handleLocalFiles(e.dataTransfer.files);
+});
+
+loadFromManifest();
+</script>
+</body>
+</html>
