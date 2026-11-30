@@ -322,7 +322,7 @@
   </section>
 
   <div id="nerdHint" class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 16px;border-color:var(--warn)">
-    <span class="subtitle" style="color:var(--ink)">💡 当前变体不含 Nerd Font PUA 图标（Powerline / Devicons / Octicons 等仅在 <code>Nerd Lite</code> 中包含）。</span>
+    <span id="nerdHintText" class="subtitle" style="color:var(--ink)">💡 当前变体不含 Nerd Font PUA 图标（Powerline / Devicons / Octicons 等仅在 <code>Nerd Lite</code> 中包含）。</span>
     <button id="switchNerdBtn" type="button">切换到 Nerd Lite</button>
   </div>
 
@@ -507,11 +507,12 @@ function applyTypography() {
 
   const { weight, fontStyle } = cssWeightStyle(style);
   const isMonoEmoji = family === 'SarasaMonoSCEmojiLite' || family === 'SarasaMonoSCEmojiLiteNerd';
+  const stripMonoFallback = (s) => s.replace(/\uFE0F|\uD83C[\uDFFB-\uDFFF]/g, '');
   const termBody = document.querySelector('#tab-terminal .term-body');
   if (termBody) {
     if (!termBody.dataset.origHtml) termBody.dataset.origHtml = termBody.innerHTML;
     termBody.innerHTML = isMonoEmoji
-      ? termBody.dataset.origHtml.replace(/\uFE0F/g, '')
+      ? stripMonoFallback(termBody.dataset.origHtml)
       : termBody.dataset.origHtml;
   }
   for (const el of document.querySelectorAll('.specimen')) {
@@ -521,9 +522,14 @@ function applyTypography() {
   }
 
   $('customOutput').textContent = isMonoEmoji
-    ? $('customInput').value.replace(/\uFE0F/g, '')
+    ? stripMonoFallback($('customInput').value)
     : $('customInput').value;
   $('nerdHint').style.display = family === 'SarasaMonoSCEmojiLiteNerd' ? 'none' : 'flex';
+  const isFirefox = /Firefox/i.test(navigator.userAgent);
+  $('nerdHintText').innerHTML =
+    isFirefox && family === 'SarasaMonoSCEmoji'
+      ? '💡 Firefox 对 <code>Color (CBDT/CBLC)</code> 位图网页字体支持有限，若彩色 Emoji 空白请切换到 <code>COLRv1</code>（彩色矢量）或 <code>Nerd Lite</code>。'
+      : '💡 当前变体不含 Nerd Font PUA 图标（Powerline / Devicons / Octicons 等仅在 <code>Nerd Lite</code> 中包含）。';
   renderCompare(weight, fontStyle);
   updatePills();
 }
@@ -556,7 +562,9 @@ function renderCompare(weight, fontStyle) {
     sample.style.fontStyle = fontStyle;
     const isMonoCard = v.family === 'SarasaMonoSCEmojiLite' || v.family === 'SarasaMonoSCEmojiLiteNerd';
     sample.style.fontVariantEmoji = isMonoCard ? 'text' : 'normal';
-    sample.textContent = isMonoCard ? COMPARE_SAMPLE.replace(/\uFE0F/g, '') : COMPARE_SAMPLE;
+    sample.textContent = isMonoCard
+      ? COMPARE_SAMPLE.replace(/\uFE0F|\uD83C[\uDFFB-\uDFFF]/g, '')
+      : COMPARE_SAMPLE;
 
     card.append(title, sample);
     grid.append(card);
