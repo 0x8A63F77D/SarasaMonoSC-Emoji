@@ -1,0 +1,80 @@
+name: Deploy Typography Preview (GitHub Pages)
+
+on:
+  workflow_run:
+    workflows: ["Auto-build Sarasa Mono SC Emoji"]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - 'sc/preview/typography.html'
+      - 'sc/preview/build_pages.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install fonttools
+        run: python -m pip install --no-cache-dir "fonttools>=4.47.0"
+
+      - name: Download latest release fonts
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p release_zips release_ttfs
+          TAG=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq '.[0].tagName // ""')
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [ -n "$TAG" ]; then
+            gh release download "$TAG" --pattern "*.zip" --dir release_zips
+            for z in release_zips/*.zip; do
+              unzip -o -j "$z" "*.ttf" -d release_ttfs || true
+            done
+          else
+            echo "No published release found; building offline-capable preview page."
+          fi
+
+      - name: Build Pages site and subset preview fonts
+        run: |
+          python3 sc/preview/build_pages.py \
+            --html sc/preview/typography.html \
+            --ttf-dir release_ttfs \
+            --out-dir _site \
+            --tag "${{ steps.release.outputs.tag }}"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
