@@ -2,12 +2,21 @@
 
 [![SC Build](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/actions/workflows/sc-autobuild.yml/badge.svg)](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/actions/workflows/sc-autobuild.yml)
 [![Tests](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/actions/workflows/test.yml/badge.svg)](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/actions/workflows/test.yml)
+[![Pages Preview](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/actions/workflows/pages.yml/badge.svg)](https://0x8a63f77d.github.io/SarasaMonoSC-Emoji/)
 
 **Sarasa Mono SC（更纱黑体简体中文等宽）+ Noto Emoji**，提供彩色、单色、彩色矢量和 Nerd Fonts 图标四种变体。
 
 本项目基于 [sspig0127/SarasaMonoTC-Emoji](https://github.com/sspig0127/SarasaMonoTC-Emoji)，使用 SC 字体作为基底，通过 GitHub Actions 自动追踪上游、构建和发布。每种变体包含 Regular、Italic、Bold、BoldItalic，共 **16 个 TTF**。
 
-[下载字体](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/releases) · [构建状态](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/actions/workflows/sc-autobuild.yml) · [English](SC_README.md)
+[在线排版预览](https://0x8a63f77d.github.io/SarasaMonoSC-Emoji/) · [下载字体](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/releases) · [构建状态](https://github.com/0x8A63F77D/SarasaMonoSC-Emoji/actions/workflows/sc-autobuild.yml) · [English](SC_README.md)
+
+## 在线排版预览
+
+无需下载完整字体包，可直接打开 **[在线排版预览页](https://0x8a63f77d.github.io/SarasaMonoSC-Emoji/)** 查看真实渲染效果：
+
+- 自动加载最新 Release 的轻量预览子集（涵盖四种变体 × 四个字重），支持代码编辑器、终端 Powerline / Nerd 对齐标尺、长文混排、四变体同屏对比与自由输入。
+- 支持实时调节字号、行高、字距、深浅主题与半角网格标尺，也可直接拖入本地完整 `.ttf` 离线对比。
+- 每次自动构建发布新 Release 后，预览页会自动同步更新。
 
 ## 下载与安装
 
@@ -29,7 +38,7 @@
 
 ## 目视检查与覆盖报告
 
-每个 ZIP 附带 `visual-check.html`、`coverage.json` 和使用说明。检查页支持加载多个字重、导入其他变体的报告、调整字号、显示单列对齐网格、自定义中文与代码样例，并按字符或码点搜索 Emoji 和 Nerd 图标。字体和报告均在本地读取，不上传。
+每个 ZIP 附带 `visual-check.html`、`coverage.json` 和使用说明（偏向逐字覆盖率与 SHA-256 校验；排版效果对比可使用 [在线排版预览](https://0x8a63f77d.github.io/SarasaMonoSC-Emoji/)）。检查页支持加载多个字重、导入其他变体的报告、调整字号、显示单列对齐网格、自定义中文与代码样例，并按字符或码点搜索 Emoji 和 Nerd 图标。字体和报告均在本地读取，不上传。
 
 页面以 SHA-256 校验 TTF 与报告是否对应；未加载、未收录或空字形条目不显示系统回退字形。覆盖报告列出四个字重的源字体候选覆盖、cmap 映射、直接 ccmp 组合规则、字形数量、剩余字形槽、度量及文件大小。它统计的是字体表结构，不是完整 Unicode Emoji 覆盖，也不替代浏览器、CLion 和终端的实际渲染检查。
 
