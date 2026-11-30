@@ -507,13 +507,22 @@ function applyTypography() {
 
   const { weight, fontStyle } = cssWeightStyle(style);
   const isMonoEmoji = family === 'SarasaMonoSCEmojiLite' || family === 'SarasaMonoSCEmojiLiteNerd';
+  const termBody = document.querySelector('#tab-terminal .term-body');
+  if (termBody) {
+    if (!termBody.dataset.origHtml) termBody.dataset.origHtml = termBody.innerHTML;
+    termBody.innerHTML = isMonoEmoji
+      ? termBody.dataset.origHtml.replace(/\uFE0F/g, '')
+      : termBody.dataset.origHtml;
+  }
   for (const el of document.querySelectorAll('.specimen')) {
     el.style.fontWeight = weight;
     el.style.fontStyle = fontStyle;
     el.style.fontVariantEmoji = isMonoEmoji ? 'text' : 'normal';
   }
 
-  $('customOutput').textContent = $('customInput').value;
+  $('customOutput').textContent = isMonoEmoji
+    ? $('customInput').value.replace(/\uFE0F/g, '')
+    : $('customInput').value;
   $('nerdHint').style.display = family === 'SarasaMonoSCEmojiLiteNerd' ? 'none' : 'flex';
   renderCompare(weight, fontStyle);
   updatePills();
@@ -545,11 +554,9 @@ function renderCompare(weight, fontStyle) {
       : `'${v.family}', ui-monospace, monospace`;
     sample.style.fontWeight = weight;
     sample.style.fontStyle = fontStyle;
-    sample.style.fontVariantEmoji =
-      v.family === 'SarasaMonoSCEmojiLite' || v.family === 'SarasaMonoSCEmojiLiteNerd'
-        ? 'text'
-        : 'normal';
-    sample.textContent = COMPARE_SAMPLE;
+    const isMonoCard = v.family === 'SarasaMonoSCEmojiLite' || v.family === 'SarasaMonoSCEmojiLiteNerd';
+    sample.style.fontVariantEmoji = isMonoCard ? 'text' : 'normal';
+    sample.textContent = isMonoCard ? COMPARE_SAMPLE.replace(/\uFE0F/g, '') : COMPARE_SAMPLE;
 
     card.append(title, sample);
     grid.append(card);
