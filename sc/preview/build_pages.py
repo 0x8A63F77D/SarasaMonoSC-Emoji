@@ -35,7 +35,16 @@ EXTRA_CHARS = (
 )
 
 
-def collect_preview_codepoints(html_path: Path) -> list[int]:
+NERD_PUA_RANGES = (
+    (0xE0A0, 0xE0D7),
+    (0xE5FA, 0xE6FF),
+    (0xE700, 0xE7FF),
+    (0xEA60, 0xEBEB),
+    (0xF400, 0xF4FF),
+)
+
+
+def collect_preview_codepoints(html_path: Path, include_nerd_pua: bool = False) -> list[int]:
     """Collect all codepoints from the preview HTML plus curated extra characters."""
     raw = html_path.read_text(encoding="utf-8")
     # Strip tags/scripts roughly or just unescape entities and take all non-ASCII + ASCII
@@ -43,6 +52,9 @@ def collect_preview_codepoints(html_path: Path) -> list[int]:
     cps = {ord(ch) for ch in text if ord(ch) >= 0x20}
     # Add common variation selectors and ZWJ for emoji sequences
     cps.update({0x200D, 0xFE0E, 0xFE0F})
+    if include_nerd_pua:
+        for start, end in NERD_PUA_RANGES:
+            cps.update(range(start, end + 1))
     return sorted(cps)
 
 
@@ -78,7 +90,8 @@ def build_site(
     out_dir.mkdir(parents=True, exist_ok=True)
     shutil.copy2(html_src, out_dir / "index.html")
 
-    codepoints = collect_preview_codepoints(html_src)
+    base_codepoints = collect_preview_codepoints(html_src, include_nerd_pua=False)
+    nerd_codepoints = collect_preview_codepoints(html_src, include_nerd_pua=True)
     fonts_meta: list[dict[str, str]] = []
 
     if ttf_dir and ttf_dir.is_dir():
@@ -90,7 +103,8 @@ def build_site(
             family, style = match.group(1), match.group(2)
             rel_path = f"fonts/{ttf_path.name}"
             dst_ttf = out_dir / rel_path
-            subset_font(ttf_path, dst_ttf, codepoints)
+            cps = nerd_codepoints if family == "SarasaMonoSCEmojiLiteNerd" else base_codepoints
+            subset_font(ttf_path, dst_ttf, cps)
             fonts_meta.append(
                 {
                     "family": family,
