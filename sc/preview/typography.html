@@ -321,6 +321,11 @@
     </div>
   </section>
 
+  <div id="nerdHint" class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 16px;border-color:var(--warn)">
+    <span class="subtitle" style="color:var(--ink)">💡 当前变体不含 Nerd Font PUA 图标（Powerline / Devicons / Octicons 等仅在 <code>Nerd Lite</code> 中包含）。</span>
+    <button id="switchNerdBtn" type="button">切换到 Nerd Lite</button>
+  </div>
+
   <div class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="code" type="button">代码编辑器</button>
     <button class="tab-btn" data-tab="terminal" type="button">终端 &amp; 对齐标尺</button>
@@ -507,9 +512,15 @@ function applyTypography() {
   }
 
   $('customOutput').textContent = $('customInput').value;
+  $('nerdHint').style.display = family === 'SarasaMonoSCEmojiLiteNerd' ? 'none' : 'flex';
   renderCompare(weight, fontStyle);
   updatePills();
 }
+
+$('switchNerdBtn').addEventListener('click', () => {
+  $('variantSelect').value = 'SarasaMonoSCEmojiLiteNerd';
+  applyTypography();
+});
 
 function renderCompare(weight, fontStyle) {
   const grid = $('compareGrid');
