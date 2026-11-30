@@ -568,7 +568,13 @@ async function loadFromManifest() {
       manifest.fonts.map((f) => registerFont(f.family, f.style, f.path, '在线子集'))
     );
     const okCount = results.filter((r) => r.status === 'fulfilled').length;
-    setStatus(`已加载 ${okCount} 个在线预览子集字体；也可拖入本地完整 TTF 覆盖预览。`);
+    if (okCount === 0) {
+      setStatus('在线预览字体加载失败（浏览器校验未通过），请拖入本地 TTF 预览。', true);
+    } else if (okCount < manifest.fonts.length) {
+      setStatus(`已加载 ${okCount}/${manifest.fonts.length} 个在线预览子集字体；部分加载失败。`, true);
+    } else {
+      setStatus(`已加载 ${okCount} 个在线预览子集字体；也可拖入本地完整 TTF 覆盖预览。`);
+    }
     applyTypography();
   } catch {
     $('releaseBadge').textContent = '本地离线模式';
